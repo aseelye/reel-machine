@@ -239,9 +239,10 @@ No subagents: build the cards yourself one at a time from the same brief.
 - `PY KIT/pipeline/render.py <project> <slug>-v1`: build, lint, render, the animation check (`animcheck.py`, about 20 s),
   QA. An animation check FAIL means a render worker drew the static page: render again; nothing is delivered
   (`work/animcheck/sheet.jpg` shows render | animated | static). QA must pass: read every cut sheet (no
-  flash, no wrong frame, no doubled head), lip sync within 2 frames, -14 LUFS. On a pass it copies the video and a
-  phone copy into the project folder (next to the source clip for a project made without intake) as
-  `<Title> v1.mp4` and `<Title> v1 (phone).mp4`; tell the creator where they are.
+  flash, no wrong frame, no doubled head), lip sync within 2 frames, -14 LUFS. On a pass it copies one video, the
+  phone copy (720x1280, the render's aspect), into the project folder (next to the source clip for a project made
+  without intake) as `<Title> v1.mp4`; tell the creator where it is. The full-size render stays in `renders/`.
+  `REEL_MACHINE_DELIVER=both` delivers it too, as `<Title> v1.mp4` beside `<Title> v1 (phone).mp4`.
 - Notes after v1: `PY KIT/pipeline/render.py <project> <slug>-v2 --pieces`. Piece rendering is opt-in, for the note
   loop: it renders beat-aligned pieces of about 5 s (the hook first), caches each, and a note re-renders only the
   pieces it touches (a one-beat note took 2.7 minutes, a third of it the lint). The first render this way is slower

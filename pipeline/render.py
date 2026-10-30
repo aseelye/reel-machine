@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Render: build the composition, lint it, render it, check that its graphics animated (animcheck.py: a render worker
 that lost its script renders the static page with no error), QA it (cuts, lip sync, loudness), make the phone copy
-and, when both pass, deliver both next to the source clip. Refuses to render while any card is still a placeholder.
+and, when both pass, deliver the phone copy next to the source clip as the one video (REEL_MACHINE_DELIVER=both
+delivers the full-size render beside it too). Refuses to render while any card is still a placeholder.
 Run: PY pipeline/render.py <project> [name] [--no-deliver]   -> <project>/renders/<name>.mp4 (default <slug>-v1)
      PY pipeline/render.py <project> [name] --hook   -> only the hook, draft quality, in well under a minute:
         renders/<name>-hook.mp4 and its approval stop approvals/hook/ (index.html + files.json). The hook ends at
@@ -26,7 +27,7 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import FPS, HF, PY, hf, load_edit, project_arg, timeline  # noqa: E402
+from common import FPS, HF, PY, env, hf, load_edit, project_arg, timeline  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 VALUED = ("--jobs",)                                  # options followed by a value
@@ -331,14 +332,19 @@ def render_hook(project, E, name):
 
 
 def deliver(E, name, final):
-    """the render and its phone copy where the creator finds them: '<Title> v1.mp4' and '<Title> v1 (phone).mp4' in
-    the project folder when intake.py made the source (the takes sit in the project's raw/), else next to the clip"""
+    """the phone copy where the creator finds it, as '<Title> v1.mp4': the one video to post. In the project folder when
+    intake.py made the source (the takes sit in the project's raw/), else next to the clip. REEL_MACHINE_DELIVER=both
+    delivers the full-size render too, as '<Title> v1.mp4' beside '<Title> v1 (phone).mp4'"""
     ver = name.rsplit("-", 1)[-1] if name.rsplit("-", 1)[-1].startswith("v") else name
     dest = os.path.dirname(os.path.abspath(os.path.expanduser(E.SRC)))
     if os.path.basename(dest) == "raw" and os.path.exists(os.path.join(os.path.dirname(dest), "intake.json")):
         dest = os.path.dirname(dest)
     title = "".join(ch for ch in E.TITLE if ch not in '/\\:*?"<>|').strip() or "Video"
-    pairs = [(final, f"{title} {ver}.mp4"), (final.replace(".mp4", "-phone.mp4"), f"{title} {ver} (phone).mp4")]
+    phone = final.replace(".mp4", "-phone.mp4")
+    if env("DELIVER", "phone") == "both":
+        pairs = [(final, f"{title} {ver}.mp4"), (phone, f"{title} {ver} (phone).mp4")]
+    else:
+        pairs = [(phone, f"{title} {ver}.mp4")]
     for src, out in pairs:
         if os.path.exists(src) and os.access(dest, os.W_OK):
             shutil.copy(src, os.path.join(dest, out))
