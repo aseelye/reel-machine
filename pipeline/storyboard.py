@@ -283,7 +283,8 @@ def main():
     fill = {"__TITLE__": html.escape(E.TITLE), "__EYEBROW__": html.escape(eyebrow), "__TOTAL__": tc(E.TOTAL),
             "__STRIP__": strip_html(E, ps), "__TICKS__": ticks_html(E),
             "__MARKS__": html.escape(" · ".join(f"{m} {tc(t)}" for t, m in E.SOUND.get("marks", [])) or "none"),
-            "__BEATS__": "\n".join(beat_html(p) for p in ps), "__NEEDS__": needs_html(E), "__THEME__": theme_css(E.S, sb)}
+            "__BEATS__": "\n".join(beat_html(p) for p in ps), "__NEEDS__": needs_html(E),
+            "__THEME__": theme_css(E.S, sb), "__REVIEW__": review_css(sb)}
     for k, v in fill.items():
         page = page.replace(k, v)
     with open(os.path.join(sb, "index.html"), "w", encoding="utf-8") as fh:
@@ -326,6 +327,17 @@ def theme_css(S, sb):
     return (f"{faces}\n:root {{ {common} {light} }}\n"
             f"@media (prefers-color-scheme: dark) {{ :root:not([data-theme=\"light\"]) {{ {dark} }} }}\n"
             f":root[data-theme=\"dark\"] {{ {dark} }}")
+
+
+def review_css(sb):
+    """the creator's own look for the review pages, HOME/style/review.css: optional, last in the page so it wins"""
+    mine, fonts = os.path.join(ST.STYLE_DIR, "review.css"), os.path.join(ST.STYLE_DIR, "fonts")
+    if not os.path.exists(mine):
+        return ""
+    if os.path.isdir(fonts):
+        shutil.copytree(fonts, os.path.join(sb, "fonts"), dirs_exist_ok=True)
+    with open(mine, encoding="utf-8") as fh:
+        return fh.read().replace("</", r"<\/")      # a </style> in there cannot close the page's own
 
 
 def needs_html(E):

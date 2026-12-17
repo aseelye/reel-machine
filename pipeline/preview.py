@@ -182,7 +182,8 @@ def page(folder, E, video, *, title, eyebrow, head, how, go, facts, lines, lines
     fill = {"__TITLE__": html.escape(title), "__EYEBROW__": html.escape(eyebrow), "__HEAD__": html.escape(head),
             "__HOW__": how, "__GO__": html.escape(go), "__VIDEO__": video, "__POSTER__": poster_name,
             "__FACTS__": facts_html(facts), "__LINES_HEAD__": html.escape(lines_head),
-            "__LINES__": lines_html(lines, missing), "__FOOT__": html.escape(foot), "__THEME__": SB.theme_css(S, folder)}
+            "__LINES__": lines_html(lines, missing), "__FOOT__": html.escape(foot),
+            "__THEME__": SB.theme_css(S, folder), "__REVIEW__": SB.review_css(folder)}
     for k, v in fill.items():
         tpl = tpl.replace(k, v)
     with open(os.path.join(folder, "index.html"), "w", encoding="utf-8") as fh:
@@ -513,7 +514,7 @@ def start(project, examples=None):
     fill = {"__TITLE__": html.escape(f"{title} Start"), "__HEAD__": html.escape(title),
             "__TAKES_SUB__": f'    <p class="sub">{html.escape(sub)}</p>', "__TAKES__": "\n".join(rows),
             "__MODES__": "\n".join(cards), "__STYLES_SUB__": html.escape(styles_sub), "__STYLES__": "\n".join(styles),
-            "__THEME__": SB.theme_css(S, folder)}
+            "__THEME__": SB.theme_css(S, folder), "__REVIEW__": SB.review_css(folder)}
     for k, v in fill.items():
         tpl = tpl.replace(k, v)
     page_path = os.path.join(folder, "index.html")

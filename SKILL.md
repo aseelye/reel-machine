@@ -215,6 +215,7 @@ No subagents: build the cards yourself one at a time from the same brief.
 - `PY KIT/pipeline/build.py <project> --stills` (cards show their stills), then
   `PY KIT/pipeline/storyboard.py <project> --version 1`: every beat with real frames, the line, what moves, what you
   hear, wearing the creator's own fonts and colours. It always answers "what I need from you" at the top.
+  An optional `HOME/style/review.css` restyles every review page (start, first cut, hook, storyboard), never the video.
 - Show it:
   - **Claude artifacts**: the Artifact tool publishes the HTML file alone, so pack the page first:
     `python3 KIT/storyboard/artifact.py <project>/storyboard --out <a scratch folder>` puts its fonts and frames
